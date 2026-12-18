@@ -1,5 +1,4 @@
-# Central configuration for the Vehicle Damage Detection and Claim Analytics project.
-# All code reads values from here. Do not hard-code them elsewhere.
+# Application and ML pipeline configuration for iClaim.
 
 project:
   name: "iClaim"
@@ -17,15 +16,12 @@ paths:
   predictions_log: "data/claims/predictions_log.csv"
 
 data:
-  # Folder names inside data/raw/<class> must match these (see docs/DATASET_GUIDE.md).
   class_names:
     - scratch
     - dent
     - crack
     - broken_glass
     - major_body_damage
-  # Optional: map differing Kaggle folder names to the class names above.
-  # Example: {"Scratches": "scratch", "Dents": "dent", "Broken Glass": "broken_glass"}
   folder_aliases: {}
   image_size: [224, 224]
   channels: 3
@@ -35,7 +31,7 @@ data:
     test: 0.15
   allowed_extensions: [".jpg", ".jpeg", ".png", ".bmp", ".webp"]
   max_upload_mb: 10
-  # Reject highly compressed images that expand to an unsafe pixel count in memory.
+  # Guard against decompression bombs that exceed safe memory limits.
   max_image_pixels: 25000000
   min_image_side_px: 64
   augmentation:
@@ -46,7 +42,7 @@ data:
     brightness_factor: 0.15
 
 model:
-  backbone: "mobilenetv2"      # baseline | mobilenetv2 | resnet50 | efficientnetb0
+  backbone: "mobilenetv2"
   use_imagenet_weights: true
   dropout: 0.3
   dense_units: 128
@@ -63,8 +59,7 @@ training:
   use_class_weights: true
 
 severity:
-  # Option C (rule-based) is the default because most public datasets have no severity labels.
-  # Severity score = class prior (weighted) + confidence contribution + damage-area contribution.
+  # Weighted sum of class prior, Grad-CAM area ratio, and model confidence.
   method: "rule_based"
   class_prior:
     scratch: 0.15
@@ -80,19 +75,18 @@ severity:
     minor_max: 0.35
     moderate_max: 0.65
   gradcam_activation_threshold: 0.50
-  # Grad-CAM damage area at or above this fraction counts as "full" area contribution.
+  # Cap area contribution once Grad-CAM activation reaches this fraction.
   area_ratio_saturation: 0.50
 
 analytics:
   min_confidence: 0.70
-  # Priority rules. Evaluated top to bottom, first match wins.
-  # Low-confidence predictions are always routed to manual review.
+  # Evaluated top to bottom; low-confidence predictions always go to manual review.
   priority_rules:
     low_confidence: "Manual review required"
     severe: "High"
     moderate: "Medium"
     minor: "Low"
-  # Indicative repair-cost ranges in INR (assumption, not real insurer data).
+  # Benchmark repair cost ranges in INR (illustrative estimates, not insurer quotes).
   cost_ranges_inr:
     scratch:
       minor: [2500, 6500]
@@ -114,7 +108,7 @@ analytics:
       minor: [30000, 70000]
       moderate: [70000, 175000]
       severe: [175000, 450000]
-  # Segment-specific multipliers scaling indicative repair costs (benchmark against Sedan = 1.0)
+  # Cost multipliers by vehicle segment relative to Sedan (1.00).
   vehicle_multipliers:
     "Two-Wheeler / Bike": 0.45
     "Hatchback": 0.85

@@ -1,7 +1,6 @@
 """Upload a vehicle image + claim details, run the CNN, and review the result."""
 
-from __future__ import annotations
-
+import base64
 import io
 import sys
 from datetime import date
@@ -35,7 +34,7 @@ from components.ui import (
     get_model,
     hud_image_frame,
     label,
-    metric_card,
+    metric_row,
     page_setup,
     priority_badge,
     require_model,
@@ -53,7 +52,7 @@ logger = get_logger(__name__)
 
 page_setup("Claim Assessment", ":material/camera_alt:", current_page="Claim")
 
-section_header("Claim", "Upload a vehicle damage photograph for neural classification, Grad-CAM saliency, and actuarial triage", icon="camera")
+section_header("Claim", "AI damage classification, Grad-CAM, and cost triage", icon="camera", first=True)
 
 if not require_model():
     st.stop()
@@ -65,19 +64,19 @@ vehicle_type = CFG["synthetic_claims"]["vehicle_types"][0]
 policy_type = CFG["synthetic_claims"]["policy_types"][0]
 claimed_amount = 0.0
 
-left, right = st.columns([1.1, 1])
+left, right = st.columns(2, gap="medium")
 
 with left:
-    cam_svg = svg_icon("camera", size=18, color="#00d2ff")
-    with st.container(border=True):
+    cam_svg = svg_icon("camera", size=18, color="var(--accent-cyan)")
+    with st.container(border=True, height="stretch"):
         st.markdown(
             f"""
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
               <div style="display:flex; align-items:center; gap:0.5rem;">
-                <span style="color:#00d2ff; display:inline-grid; place-items:center;">{cam_svg}</span>
-                <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Vehicle Inspection Photo</h3>
+                <span style="color:var(--accent-cyan); display:inline-grid; place-items:center;">{cam_svg}</span>
+                <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Inspection Photo</h3>
               </div>
-              <span class="badge" style="background:rgba(0,210,255,0.12); color:#00d2ff; font-size:0.7rem; border:1px solid rgba(0,210,255,0.25);">Optical Input</span>
+              <span class="badge card-pill" style="background:var(--glass-nested-bg); color:var(--accent-cyan); font-size:0.7rem; border:1px solid var(--glass-border); border-top-color:var(--glass-border-top);">Photo</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -88,24 +87,65 @@ with left:
             type=[e.lstrip(".") for e in CFG["data"]["allowed_extensions"]],
             help=f"Max {CFG['data']['max_upload_mb']} MB. Clear, well-lit, close-up photos of vehicle panels work best.",
         )
+        if upload is not None:
+            encoded = base64.b64encode(upload.getvalue()).decode("ascii")
+            mime = upload.type or "image/jpeg"
+            st.markdown(
+                f"""
+                <style>
+                [data-testid="stFileUploaderDropzone"],
+                [data-testid="stFileUploaderDropzone"]:hover,
+                [data-testid="stFileUploaderDropzone"]:active,
+                [data-testid="stFileUploaderDropzone"]:focus-within {{
+                  background-image: url("data:{mime};base64,{encoded}") !important;
+                  background-size: cover !important;
+                  background-position: center !important;
+                  background-repeat: no-repeat !important;
+                  border: 1.5px solid var(--glass-border-hover) !important;
+                  align-items: flex-end !important;
+                  justify-content: flex-start !important;
+                  padding: 0.75rem !important;
+                  height: 222px !important;
+                  min-height: 222px !important;
+                }}
+                [data-testid="stFileUploaderDropzone"]:hover {{
+                  border-color: var(--accent-cyan) !important;
+                  transform: none !important;
+                }}
+                [data-testid="stFileUploaderDropzone"] > div {{
+                  background: var(--glass-pill-bg) !important;
+                  backdrop-filter: blur(18px) saturate(160%) !important;
+                  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+                  border: 1px solid var(--glass-border) !important;
+                  border-top-color: var(--glass-border-top) !important;
+                  border-radius: 14px !important;
+                  padding: 0.35rem 0.65rem !important;
+                  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45) !important;
+                  width: fit-content !important;
+                  max-width: 100% !important;
+                }}
+                </style>
+                """,
+                unsafe_allow_html=True,
+            )
 
 with right:
-    doc_svg = svg_icon("clipboard", size=18, color="#0284c7")
-    with st.container(border=True):
+    doc_svg = svg_icon("clipboard", size=18, color="#14B8A6")
+    with st.container(border=True, height="stretch"):
         st.markdown(
             f"""
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.6rem;">
               <div style="display:flex; align-items:center; gap:0.5rem;">
-                <span style="color:#0284c7; display:inline-grid; place-items:center;">{doc_svg}</span>
-                <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Policy & Claim Metadata</h3>
+                <span style="color:#14B8A6; display:inline-grid; place-items:center;">{doc_svg}</span>
+                <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Claim Metadata</h3>
               </div>
-              <span class="badge" style="background:rgba(23,105,224,0.12); color:#0284c7; font-size:0.7rem; border:1px solid rgba(23,105,224,0.25);">Policy Record</span>
+              <span class="badge card-pill" style="background:var(--glass-nested-bg); color:#14B8A6; font-size:0.7rem; border:1px solid var(--glass-border); border-top-color:var(--glass-border-top);">Policy</span>
             </div>
             """,
             unsafe_allow_html=True,
         )
         claim_id = st.text_input("Claim ID (optional)", placeholder="e.g. CLM-2026-0142", label_visibility="collapsed")
-        c1, c2 = st.columns(2)
+        c1, c2 = st.columns(2, gap="small")
         claim_date = c1.date_input("Claim date", value=date.today())
         vehicle_type = c2.selectbox("Vehicle type", CFG["synthetic_claims"]["vehicle_types"])
         policy_type = c1.selectbox("Policy type", CFG["synthetic_claims"]["policy_types"])
@@ -156,7 +196,7 @@ if res:
     is_valid_vehicle = pred.get("is_valid_vehicle_claim", True)
     v_data = pred.get("vehicle_verification", {})
 
-    section_header("Result", "Deep learning inference telemetry and preliminary claim assessment", icon="search")
+    section_header("Result", "Inference summary and claim triage", icon="search")
 
     display_date = (
         record["claim_date"].strftime("%Y-%m-%d")
@@ -193,22 +233,21 @@ if res:
 
         st.error(
             f"**Automated Damage Assessment Halted**\n\n"
-            f"{v_data.get('message', 'The uploaded photograph does not appear to contain a recognized motor vehicle.')}\n\n"
-            "To safeguard actuarial integrity and eliminate spurious damage probabilities on non-vehicle items, "
-            "damage categorization and repair cost estimations have been halted for this image. Please upload a clear photo of an insured vehicle."
+            f"{v_data.get('message', 'No recognized motor vehicle detected.')} "
+            "Upload a clear photo of an insured vehicle to run damage classification."
         )
 
-        img_col, diag_col = st.columns([1, 1.2])
+        img_col, diag_col = st.columns([1, 1.15], gap="medium")
         with img_col:
-            with st.container(border=True):
+            with st.container(border=True, height="stretch"):
                 st.markdown(hud_image_frame("Uploaded Image", "SENSOR: OPTICAL RGB INPUT", icon="camera"), unsafe_allow_html=True)
                 st.image(Image.open(io.BytesIO(res["image_bytes"])), width="stretch")
         with diag_col:
-            with st.container(border=True):
+            with st.container(border=True, height="stretch"):
                 st.markdown(
                     f"""
                     <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.8rem;">
-                      <span style="color:#00d2ff; display:inline-grid; place-items:center;">{svg_icon("shield_check", size=18, color="#00d2ff")}</span>
+                      <span style="color:var(--accent-cyan); display:inline-grid; place-items:center;">{svg_icon("shield_check", size=18, color="var(--accent-cyan)")}</span>
                       <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Vehicle Verification Diagnostics</h3>
                     </div>
                     """,
@@ -226,7 +265,7 @@ if res:
                 if top_preds:
                     st.caption("Detector candidate classes: " + ", ".join([f"{lbl} ({c:.1%})" for lbl, c in top_preds[:4]]))
 
-        st.info("Tip: If this is a valid automotive component, ensure the photo is well-lit and includes sufficient surrounding vehicle body context.")
+        st.info("Tip: Ensure the vehicle panel is clearly framed and well-lit.")
     else:
         st.markdown(
             f"""
@@ -253,46 +292,37 @@ if res:
                 "or the damage is outside standard distribution."
             )
 
-        m1, m2, m3, m4 = st.columns(4)
-        with m1:
-            metric_card("Damage class", label(pred["damage_class"]), sub="MobileNetV2 classification", icon="tag", color="#00d2ff")
-        with m2:
-            metric_card("Severity", pred["severity"].capitalize(), sub=f"Severity score {pred['severity_score']:.2f}", icon="scales", color="#f59e0b")
-        with m3:
-            metric_card("Confidence", f"{pred['class_confidence']:.0%}", sub="Top-1 probability score", icon="target", color="#10b981")
-        with m4:
-            metric_card("Priority triage", record["priority"], sub="Operational workflow routing", icon="zap", color="#0284c7")
+        metric_row(
+            [
+                {"label": "Damage class", "value": label(pred["damage_class"]), "sub": "CNN prediction", "icon": "tag", "color": "#D4943A"},
+                {"label": "Severity", "value": pred["severity"].capitalize(), "sub": f"Score {pred['severity_score']:.2f}", "icon": "scales", "color": "#f59e0b"},
+                {"label": "Confidence", "value": f"{pred['class_confidence']:.0%}", "sub": "Top-1 probability", "icon": "target", "color": "#10b981"},
+                {"label": "Priority triage", "value": record["priority"], "sub": "Workflow routing", "icon": "zap", "color": "#14B8A6"},
+            ]
+        )
 
-        img_col, cam_col, prob_col = st.columns([1, 1, 1.1])
+        img_col, cam_col, prob_col = st.columns(3, gap="medium")
         with img_col:
-            with st.container(border=True):
-                st.markdown(hud_image_frame("Uploaded Image", "SENSOR: OPTICAL RGB INPUT", icon="camera"), unsafe_allow_html=True)
-                st.image(Image.open(io.BytesIO(res["image_bytes"])), width="stretch")
+            with st.container(border=True, height="stretch"):
+                st.markdown(hud_image_frame("Uploaded Image", "OPTICAL RGB INPUT", icon="camera"), unsafe_allow_html=True)
+                st.image(Image.open(io.BytesIO(res["image_bytes"])), caption="Original vehicle photograph", width="stretch")
         with cam_col:
-            with st.container(border=True):
-                st.markdown(hud_image_frame("Grad-CAM Heatmap", "CONV ACTIVATION // SALIENCY", icon="microscope"), unsafe_allow_html=True)
+            with st.container(border=True, height="stretch"):
+                st.markdown(hud_image_frame("Grad-CAM Heatmap", "CONV ACTIVATION", icon="microscope"), unsafe_allow_html=True)
                 if pred.get("gradcam_overlay") is not None:
-                    st.image(pred["gradcam_overlay"], caption="Where the CNN focused its attention", width="stretch")
+                    st.image(pred["gradcam_overlay"], caption="CNN attention focus regions", width="stretch")
                 else:
-                    st.caption("Grad-CAM overlay unavailable for this model.")
+                    st.caption("Grad-CAM overlay unavailable.")
         with prob_col:
-            with st.container(border=True):
-                st.markdown(
-                    f"""
-                    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
-                      <span style="color:#00d2ff; display:inline-grid; place-items:center;">{svg_icon("chart", size=16, color="#00d2ff")}</span>
-                      <h4 style="margin:0; font-size:1rem; font-weight:700;">Class Probabilities</h4>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+            with st.container(border=True, height="stretch"):
+                st.markdown(hud_image_frame("Class Probabilities", "SOFTMAX SCORES", icon="chart"), unsafe_allow_html=True)
                 st.plotly_chart(probability_chart(pred["class_probabilities"], pred["damage_class"]), width="stretch")
 
         with st.container(border=True):
             st.markdown(
                 f"""
                 <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.7rem;">
-                  <span style="color:#00d2ff; display:inline-grid; place-items:center;">{svg_icon("currency", size=18, color="#00d2ff")}</span>
+                  <span style="color:#10B981; display:inline-grid; place-items:center;">{svg_icon("currency", size=18, color="#10B981")}</span>
                   <h3 style="margin:0; font-size:1.1rem; font-weight:700;">Claim Analytics & Actuarial Triage</h3>
                 </div>
                 """,
@@ -301,7 +331,7 @@ if res:
             cost = format_range_inr(record["est_cost_low"], record["est_cost_high"])
             flag_text = {
                 "within_range": "Claimed amount is within the indicative range.",
-                "above_range": "Claimed amount is above the indicative range — physical adjuster review recommended.",
+                "above_range": "Claimed amount is above the indicative range - physical adjuster review recommended.",
                 "below_range": "Claimed amount is below the indicative range.",
                 "no_amount": "No claimed amount entered.",
             }[record["amount_flag"]]

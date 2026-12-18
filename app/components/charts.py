@@ -2,36 +2,34 @@
 modern interactive tooltips, rounded bars, and multi-dimensional analysis.
 """
 
-from __future__ import annotations
-
 import pandas as pd
 import plotly.graph_objects as go
 
 CLASS_COLORS = {
-    "scratch": "#00d2ff",
-    "dent": "#f59e0b",
-    "crack": "#10b981",
-    "broken_glass": "#8b5cf6",
-    "major_body_damage": "#f43f5e",
+    "scratch": "#D4943A",
+    "dent": "#14B8A6",
+    "crack": "#10B981",
+    "broken_glass": "#64748B",
+    "major_body_damage": "#F43F5E",
 }
 
 SEVERITY_COLORS = {
-    "minor": "#10b981",
-    "moderate": "#f59e0b",
-    "severe": "#f43f5e",
+    "minor": "#10B981",
+    "moderate": "#D4943A",
+    "severe": "#F43F5E",
 }
 
 PRIORITY_COLORS = {
-    "Low": "#10b981",
-    "Medium": "#00d2ff",
-    "High": "#f59e0b",
-    "Manual review required": "#f43f5e",
+    "Low": "#10B981",
+    "Medium": "#14B8A6",
+    "High": "#D4943A",
+    "Manual review required": "#F43F5E",
 }
 PRIORITY_ORDER = ["Low", "Medium", "High", "Manual review required"]
 
 VEHICLE_COLORS = [
-    "#00d2ff", "#3b82f6", "#10b981", "#f59e0b",
-    "#ec4899", "#8b5cf6", "#14b8a6", "#f97316",
+    "#D4943A", "#14B8A6", "#10B981", "#F43F5E",
+    "#64748B", "#B46914", "#0D9488", "#E11D48",
 ]
 
 _GRID = "rgba(128, 128, 128, 0.14)"
@@ -59,9 +57,9 @@ def _base_layout(fig: go.Figure, title: str, height: int = 340) -> go.Figure:
         ),
         bargap=0.35,
         hoverlabel=dict(
-            bgcolor="rgba(15, 23, 42, 0.92)",
-            bordercolor="rgba(255, 255, 255, 0.2)",
-            font=dict(family="sans-serif", size=12, color="#ffffff"),
+            bgcolor="rgba(16, 19, 29, 0.94)",
+            bordercolor="rgba(255, 255, 255, 0.18)",
+            font=dict(family="sans-serif", size=12, color="#F5F6FA"),
         ),
         transition_duration=400,
     )
@@ -136,7 +134,7 @@ def damage_frequency_chart(freq: pd.DataFrame) -> go.Figure:
 
 
 def severity_chart(dist: pd.DataFrame) -> go.Figure:
-    """Interactive severity breakdown chart with glow colors and percentages."""
+    """Interactive severity breakdown chart with status colors and percentages."""
     severities_pretty = [_pretty(s) for s in dist["severity"]]
     colors = [SEVERITY_COLORS.get(s, "#0284c7") for s in dist["severity"]]
 
@@ -263,10 +261,10 @@ def timeline_trend_chart(trend_df: pd.DataFrame) -> go.Figure:
             y=trend_df["claims"],
             mode="lines+markers",
             name="Weekly Claims",
-            line=dict(color="#00d2ff", width=3, shape="spline"),
-            marker=dict(size=6, color="#00d2ff", symbol="circle"),
+            line=dict(color="#D4943A", width=3, shape="spline"),
+            marker=dict(size=6, color="#D4943A", symbol="circle"),
             fill="tozeroy",
-            fillcolor="rgba(0, 210, 255, 0.12)",
+            fillcolor="rgba(212, 148, 58, 0.14)",
             hovertemplate="Week: <b>%{x|%b %d, %Y}</b><br>Intake: <b>%{y} claims</b><extra></extra>",
         )
     )
@@ -278,7 +276,7 @@ def timeline_trend_chart(trend_df: pd.DataFrame) -> go.Figure:
             mode="lines",
             name="Weekly Exposure (INR)",
             yaxis="y2",
-            line=dict(color="#f59e0b", width=2, dash="dot", shape="spline"),
+            line=dict(color="#14B8A6", width=2, dash="dot", shape="spline"),
             hovertemplate="Exposure: <b>₹%{y:,.0f}</b><extra></extra>",
         )
     )
@@ -329,7 +327,7 @@ def damage_sunburst_chart(df: pd.DataFrame) -> go.Figure:
             values=values,
             branchvalues="total",
             marker=dict(
-                colorscale="Viridis",
+                colorscale="YlOrBr",
             ),
             hovertemplate="<b>%{label}</b><br>Volume: <b>%{value:,} claims</b><br>Sub-cohort: <b>%{percentParent:.1%}</b><extra></extra>",
         )

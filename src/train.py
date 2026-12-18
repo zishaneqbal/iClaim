@@ -5,8 +5,6 @@ CLI:
     python -m src.train --backbone resnet50 --output models/resnet50.keras
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import time

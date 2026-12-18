@@ -5,15 +5,12 @@ CLI:
     python -m src.data_loader --prepare    # create train/val/test folders
 """
 
-from __future__ import annotations
-
 import argparse
 import hashlib
-import json
 import random
 import shutil
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 import pandas as pd
 

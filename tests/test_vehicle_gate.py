@@ -1,5 +1,3 @@
-import numpy as np
-import pytest
 from PIL import Image
 
 from src.vehicle_gate import (

@@ -5,7 +5,7 @@
 ### **Autonomous CNN Damage Classification • Explainable Grad-CAM • Actuarial Claim Analytics**
 
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.40+-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.66+-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-2.15-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
 [![Keras](https://img.shields.io/badge/Keras-MobileNetV2-D00000?style=for-the-badge&logo=keras&logoColor=white)](https://keras.io/)
 [![Plotly](https://img.shields.io/badge/Plotly-Interactive-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)](https://plotly.com/)
@@ -126,9 +126,9 @@ Backend & Machine Learning:
   • PyYAML                 - Centralized configuration management
 
 Frontend & Visual Telemetry:
-  • Streamlit 1.40+        - Interactive web application framework
+  • Streamlit 1.66+        - Interactive multipage web app with System / Light / Dark theming
   • Plotly 5.18+           - Interactive charts with custom HTML tooltips and sunburst drilldowns
-  • Custom CSS Animations  - Automotive HUD reticle brackets, laser scanlines, and glowing LED pills
+  • Optical Liquid Glass   - Dual Light/Dark glassmorphism CSS, capsule top navbar, and HUD viewports
 
 Quality & Engineering:
   • Pytest                 - 89 automated unit & regression test cases
@@ -141,14 +141,16 @@ Quality & Engineering:
 
 ```
 iClaim/
+├── .streamlit/
+│   └── config.toml            # Dual Light/Dark theme tokens and 10 MB upload limit
 ├── app/
-│   ├── app.py                 # Main application portal (Hero & system overview)
+│   ├── app.py                 # Home portal (Hero + spec bar, launch cards, pipeline strip, taxonomy)
 │   ├── pages/
-│   │   ├── 1_Claim.py         # Image intake, CNN forward pass, HUD & Grad-CAM
+│   │   ├── 1_Claim.py         # Image intake preview, CNN forward pass, HUD & Grad-CAM
 │   │   └── 2_Dashboard.py     # 4-tab management telemetry dashboard
 │   └── components/
 │       ├── charts.py          # Plotly visualizations (Sunburst, timeline, cost bars)
-│       └── ui.py              # Telemetry CSS, HUD inspection frames, and metric cards
+│       └── ui.py              # Optical Liquid Glass CSS, floating capsule top navbar, KPI grids & HUD frames
 ├── src/
 │   ├── config.py              # YAML config loader (single source of truth)
 │   ├── vehicle_gate.py        # Automotive gatekeeper & Shannon entropy OOD gating
@@ -218,15 +220,18 @@ python -m src.evaluate
 
 ## 📸 Application Walkthrough
 
-### 1. Home Command Center (`app.py`)
-- **Cybernetic Hero Banner**: Displays real-time model status via pulsing LED indicator, backbone architecture specs, and live project stats.
-- **Quick-Launch Action Cards**: Direct routing into Claim Assessment or the Portfolio Dashboard.
-- **Inspection Pipeline Flow**: Interactive 4-stage visual breakdown of the end-to-end AI assessment lifecycle.
-- **Damage Taxonomy Explorer**: Visual cards explaining the 5 recognized damage categories and handling protocols.
+- **Floating Glass Capsule Navbar & Adaptive Theme**: Sidebar-free top capsule navigation across `Home`, `Claim Assessment`, and `Operations Dashboard` with live **System / Light / Dark** appearance switching via Streamlit Settings.
+
+### 1. Home Portal (`app.py`)
+- **Hero & Integrated Spec Bar**: Displays live model status, backbone specifications, and a 4-item system telemetry bar inside the primary glass hero surface.
+- **Quick-Launch Action Cards**: Equal-height cards routing directly into Claim Assessment or Operations Dashboard.
+- **Inspection Pipeline Strip**: Compact 4-stage horizontal workflow overview (`STEP 01` to `STEP 04`).
+- **Damage Taxonomy List**: Clean 5-row reference table pairing damage categories, uniform severity pills, and handling guidance.
 
 ### 2. Claim Assessment Bay (`1_Claim.py`)
-- **Vehicle Verification & Safety Pre-filter**: Automatically validates photos against automotive criteria. Rejects non-vehicle objects (animals, food, everyday clutter) with a dedicated diagnostics panel while correctly recognizing fractured safety glass and close-up body panels.
-- **AI Vision Inspection HUD**: Uploaded images and Grad-CAM attention heatmaps are displayed in cybernetic camera viewports with animated holographic scanning lines and reticle brackets.
+- **Full-Area Upload Preview & Metadata Form**: Displays the selected vehicle photo directly inside the upload dropzone alongside policy and claim metadata inputs.
+- **Vehicle Verification & Safety Pre-filter**: Validates photos against automotive criteria. Rejects non-vehicle objects (animals, food, everyday clutter) with a dedicated diagnostics panel while recognizing fractured safety glass and close-up body panels.
+- **AI Vision Inspection HUD**: Uploaded images, Grad-CAM attention heatmaps, and class probabilities render side by side inside aligned HUD viewports with consistent KPI metrics.
 - **Confidence & Blur Telemetry**: Automatic Laplacian sharpness scoring warns if an image is blurry (<60).
 - **Actuarial Summary Dossier**: Calculates indicative repair ranges in INR, checks claimed amounts against expected intervals, and assigns triage priority.
 

@@ -5,8 +5,6 @@ CLI:
     python -m src.evaluate --model models/resnet50.keras --name resnet50
 """
 
-from __future__ import annotations
-
 import argparse
 import json
 import time

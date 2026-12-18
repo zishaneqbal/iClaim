@@ -13,8 +13,6 @@ Additional keys (severity_score, damage_area_ratio, low_confidence, gradcam_over
 are additive and may be ignored by callers.
 """
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -137,8 +135,3 @@ def predict(
     if return_overlay:
         result["gradcam_overlay"] = overlay
     return result
-
-
-def predict_batch(images: List[ImageInput], **kwargs) -> List[Dict[str, Any]]:
-    """Run predict() over several images (same keyword arguments)."""
-    return [predict(img, **kwargs) for img in images]

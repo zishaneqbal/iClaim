@@ -1,7 +1,5 @@
 """Shared pytest fixtures. Tests never need the real dataset or a trained model."""
 
-from __future__ import annotations
-
 import copy
 import sys
 from pathlib import Path

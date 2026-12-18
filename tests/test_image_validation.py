@@ -1,4 +1,4 @@
-"""Image validation and preprocessing (README: robustness tests)."""
+"""Image validation and preprocessing robustness tests."""
 
 import io
 

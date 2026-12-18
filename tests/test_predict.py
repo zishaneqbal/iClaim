@@ -4,7 +4,6 @@ import io
 
 import numpy as np
 import pytest
-from PIL import Image
 
 from src.predict import predict
 from src.severity import SEVERITY_LEVELS

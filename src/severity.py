@@ -1,4 +1,4 @@
-"""Severity assessment (README Section 11, Option C: rule-based).
+"""Rule-based severity assessment.
 
 Most public vehicle-damage datasets have damage-type labels but no severity labels,
 so severity is derived from interpretable signals:
@@ -10,13 +10,9 @@ so severity is derived from interpretable signals:
 * confidence    - model confidence in the predicted class (weak signal, small weight)
 
 The score is then bucketed into minor / moderate / severe with config thresholds.
-
-ASSUMPTION (state this in the report): severity is a heuristic, not a learned label.
-Swap this module for a trained severity head if severity labels become available;
-nothing else in the pipeline needs to change.
+This heuristic can be swapped for a trained severity head if severity labels become
+available without changing the rest of the pipeline.
 """
-
-from __future__ import annotations
 
 from typing import Dict, Optional
 

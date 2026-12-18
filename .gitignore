@@ -19,7 +19,7 @@ desktop.ini
 .vscode/
 .idea/
 
-# Data (never commit raw/processed datasets or runtime user logs)
+# Data
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -27,17 +27,17 @@ data/processed/*
 data/claims/predictions_log.csv
 data/.keras/
 
-# Production Models)
+# Production Models
 models/*
 !models/.gitkeep
 !models/*.json
 !models/*.keras
 
-# Report outline (personal/academic info)
+# Report outline
 docs/REPORT_OUTLINE.md
 docs/synopsis.md
 
-# Generated report figures (build artifacts)
+# Generated report figures
 reports/figures/*.png
 reports/figures/*.json
 !reports/figures/.gitkeep

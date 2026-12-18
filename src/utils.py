@@ -1,7 +1,5 @@
 """Shared helpers: image validation, loading and preprocessing."""
 
-from __future__ import annotations
-
 import io
 from dataclasses import dataclass
 from pathlib import Path
@@ -143,14 +141,6 @@ def format_inr(value: float) -> str:
 def format_range_inr(low: float, high: float) -> str:
     """Format a cost range as text."""
     return f"{format_inr(low)} - {format_inr(high)}"
-
-
-def split_counts(n: int, train: float, val: float) -> Tuple[int, int, int]:
-    """Return (n_train, n_val, n_test) that sum to n."""
-    n_train = int(round(n * train))
-    n_val = int(round(n * val))
-    n_test = n - n_train - n_val
-    return n_train, n_val, max(n_test, 0)
 
 
 def to_jsonable(obj: Any) -> Any:

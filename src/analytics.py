@@ -8,8 +8,6 @@ insurer data, and the sample claims are SYNTHETIC. Every record carries a
 `data_source` column ("synthetic" or "user") so this is never hidden.
 """
 
-from __future__ import annotations
-
 import argparse
 import re
 from datetime import date

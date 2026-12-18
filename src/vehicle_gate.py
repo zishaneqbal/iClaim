@@ -1,11 +1,7 @@
-from __future__ import annotations
-
 import json
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, Optional, Set
 
 import numpy as np
-from PIL import Image
 
 from src.config import get_logger, load_config, resolve_path
 from src.utils import ImageInput, load_image

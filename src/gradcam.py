@@ -4,8 +4,6 @@ Works for the baseline CNN (last Conv2D) and the transfer-learning models
 (output of the nested backbone, which is its last convolutional feature map).
 """
 
-from __future__ import annotations
-
 from typing import Optional
 
 import cv2

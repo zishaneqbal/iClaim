@@ -4,8 +4,6 @@ Every model takes raw 0-255 RGB pixels and applies the correct backbone-specific
 scaling internally, so predict() and the Streamlit app never need to care.
 """
 
-from __future__ import annotations
-
 from typing import Tuple
 
 from tensorflow import keras

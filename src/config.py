@@ -1,7 +1,5 @@
 """Configuration loader. All settings live in config.yaml at the project root."""
 
-from __future__ import annotations
-
 import logging
 import os
 import random
